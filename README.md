@@ -7,8 +7,9 @@ hmac-secret (`age-encryption.org/fido2prf`) identities in
 ## Why this exists
 
 The `fido2prf` identity type adds hardware-backed symmetric encryption to age
-by using the WebAuthn PRF extension, exposed by FIDO2 authenticators as the
-`hmac-secret` extension. It combines:
+using the WebAuthn PRF extension. FIDO2 authenticators expose this as
+`hmac-secret`, which uses HMAC (hash-based message authentication code) without
+revealing the authenticator's secret. It combines:
 
 - **Fast Identity Online 2 (FIDO2) security keys**: non-discoverable
   credentials with non-exportable secrets
