@@ -40,12 +40,15 @@ Install `libfido2`, then build the plugin:
 
 ```bash
 # Debian / Ubuntu
-sudo apt install libfido2-dev
+sudo apt install libfido2-dev golang-go
 
 # macOS
 brew install libfido2
 
 go install filippo.io/typage/fido2prf/cmd/age-plugin-fido2prf@latest
+
+# Add the plugin to your PATH
+export PATH="$PATH:$(go env GOPATH)/bin"
 ```
 
 Make sure `$(go env GOPATH)/bin` is on your `PATH`.
