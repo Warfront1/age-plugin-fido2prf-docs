@@ -70,8 +70,16 @@ If `-generate` reports `pin not set`, [set a FIDO2 PIN on the
 authenticator](docs/PROVISIONING.md#pin-is-not-set-or-user-verification-fails)
 first.
 
-The relying party ID (`example.com`) must be the website's origin hostname or
-a parent domain if the credential will also be used in a browser.
+The RP ID (relying party ID) is a WebAuthn label for the service a credential
+belongs to, not proof of domain ownership. It is chosen when the credential is
+created and cannot be changed. In `-generate example.com`, `example.com` is the
+RP ID.
+
+| Use case | RP ID |
+|----------|------|
+| CLI only | A stable value such as `example.com`; no DNS or hosting required |
+| Website-created identity, used in the browser and/or CLI | The page hostname by default, or a parent domain; stored in the identity so the CLI uses the same RP ID automatically |
+| CLI-created identity → webpage | The RP ID chosen with `-generate`; it must match the page hostname or a parent domain, enforced by the browser |
 
 ### Encrypt
 
