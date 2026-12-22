@@ -1,0 +1,90 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>age + WebAuthn PRF demo</title>
+<h1>age + WebAuthn PRF</h1>
+<p>
+  Uses a FIDO2 security key with <code>hmac-secret</code>. Serve this page over
+  HTTPS or from localhost; WebAuthn does not work from <code>file://</code>.
+  Everything happens in this browser.
+</p>
+
+<h2>1. WebAuthn credential</h2>
+<button id="create">Create credential</button>
+<p>Identity (required for both encryption and decryption):</p>
+<textarea id="identity" rows="5" cols="80" spellcheck="false"></textarea>
+
+<h2>2. age encrypt</h2>
+<p>Plaintext:</p>
+<textarea id="plaintext" rows="4" cols="80">Hello, age!</textarea>
+<p><button id="encrypt">Encrypt</button></p>
+<p>Armored ciphertext:</p>
+<textarea id="ciphertext" rows="12" cols="80" spellcheck="false"></textarea>
+
+<h2>3. age decrypt</h2>
+<p><button id="decrypt">Decrypt</button></p>
+<p>Decrypted plaintext:</p>
+<textarea id="decrypted" rows="4" cols="80" readonly></textarea>
+
+<pre id="status"></pre>
+
+<!-- typage v0.4.0, loaded from jsDelivr. Encryption stays in the browser. -->
+<script type="module">
+import * as age from "https://cdn.jsdelivr.net/npm/age-encryption@0.4.0/+esm";
+
+const $ = (id) => document.getElementById(id);
+
+function setStatus(message) {
+  $("status").textContent = String(message);
+}
+
+function getIdentity() {
+  const identity = $("identity").value.trim();
+  if (!identity) throw new Error("Create or paste an identity first.");
+  return identity;
+}
+
+$("create").onclick = async () => {
+  try {
+    setStatus("Creating WebAuthn credential...");
+    const identity = await age.webauthn.createCredential({
+      type: "security-key",
+      keyName: "age encryption key"
+    });
+    $("identity").value = identity;
+    setStatus("Credential created. Save the identity; it cannot be regenerated.");
+  } catch (error) {
+    setStatus(error);
+  }
+};
+
+$("encrypt").onclick = async () => {
+  try {
+    setStatus("Encrypting; WebAuthn user verification required...");
+    const encrypter = new age.Encrypter();
+    encrypter.addRecipient(new age.webauthn.WebAuthnRecipient({
+      identity: getIdentity()
+    }));
+    const ciphertext = await encrypter.encrypt($("plaintext").value);
+    $("ciphertext").value = age.armor.encode(ciphertext);
+    setStatus("Encrypted. The ciphertext is armored age format.");
+  } catch (error) {
+    setStatus(error);
+  }
+};
+
+$("decrypt").onclick = async () => {
+  try {
+    setStatus("Decrypting; WebAuthn user verification required...");
+    const decrypter = new age.Decrypter();
+    decrypter.addIdentity(new age.webauthn.WebAuthnIdentity({
+      identity: getIdentity()
+    }));
+    const ciphertext = age.armor.decode($("ciphertext").value);
+    $("decrypted").value = await decrypter.decrypt(ciphertext, "text");
+    setStatus("Decrypted.");
+  } catch (error) {
+    setStatus(error);
+  }
+};
+</script>
