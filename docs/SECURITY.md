@@ -99,6 +99,40 @@ age header
 
 ---
 
+## Encryption and Decryption
+
+Only user verification and the two `hmac-secret` evaluations happen on the
+authenticator. The browser or CLI handles the age format, key derivation, and
+payload encryption and decryption.
+
+### Encryption
+
+| Step | Hardware security key | PC software: browser/CLI, typage, age |
+|------|-----------------------|----------------------------------------|
+| Generate values | Nothing | Generates a random 16-byte age file key and a separate random 16-byte nonce |
+| Prepare PRF inputs | Nothing | Hashes the nonce into two `hmac-secret` salts |
+| Evaluate PRF | Verifies user presence/PIN and computes two HMACs with its internal secret; returns 64 bytes | Sends the salts and receives the 64-byte PRF output |
+| Derive wrapping key | Nothing | HKDF-SHA256 derives a 32-byte wrapping key |
+| Wrap file key | Nothing | ChaCha20-Poly1305 encrypts the 16-byte file key; the wrapped key and authentication tag go in the age header |
+| Encrypt payload | Nothing | Encrypts the file using the age file key and writes the nonce and wrapped key into the header |
+
+### Decryption
+
+| Step | Hardware security key | PC software: browser/CLI, typage, age |
+|------|-----------------------|----------------------------------------|
+| Read inputs | Nothing | Reads the identity, nonce, wrapped file key, and encrypted payload from the age header |
+| Prepare PRF inputs | Nothing | Reconstructs the same two salts from the nonce |
+| Evaluate PRF | Verifies user presence/PIN and computes the same two HMACs; returns the same 64 bytes | Sends the salts and receives the PRF output |
+| Recover file key | Nothing | HKDF-SHA256 derives the same wrapping key; ChaCha20-Poly1305 authenticates and unwraps the 16-byte file key |
+| Decrypt payload | Nothing | Verifies and decrypts the payload using the recovered file key |
+
+The nonce is additional random data stored in plaintext in the age header. It
+is not part of the file key and is not the ChaCha20-Poly1305 nonce. The wrapping
+operation uses a 96-bit all-zero nonce because the wrapping key is derived
+freshly for each encryption.
+
+---
+
 ## Identity Storage and User Verification
 
 The identity string is **not a private key**. It contains no credential private
