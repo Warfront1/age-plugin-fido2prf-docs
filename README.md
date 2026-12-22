@@ -66,6 +66,10 @@ This creates a non-discoverable credential on the security key and prints an
 the identity file: it is required for both encryption and decryption and cannot
 be recovered from the authenticator if lost.
 
+If `-generate` reports `pin not set`, [set a FIDO2 PIN on the
+authenticator](docs/PROVISIONING.md#pin-is-not-set-or-user-verification-fails)
+first.
+
 The relying party ID (`example.com`) must be the website's origin hostname or
 a parent domain if the credential will also be used in a browser.
 

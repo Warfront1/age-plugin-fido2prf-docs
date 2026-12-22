@@ -164,11 +164,16 @@ The credential ID is not present on any connected authenticator. Connect the
 original security key; a non-discoverable credential cannot be recovered from
 a different device.
 
-### PIN or user verification fails
+### PIN is not set or user verification fails
 
-Use the PIN configured on the authenticator. The plugin first tries built-in
-user verification, then requests a client PIN if the device requires one.
-`-generate` always prompts for the PIN.
+If `-generate` fails with `failed to make credential: pin not set`, the
+authenticator has no FIDO2 client PIN. The plugin cannot create one. On a
+YubiKey, set or change the PIN with
+[YubiKey Manager (`ykman`)](https://www.yubico.com/support/download/yubikey-manager/):
+
+```bash
+ykman fido access change-pin
+```
 
 ### The identity works in the CLI but not the browser
 
