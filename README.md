@@ -1,7 +1,8 @@
 # age-plugin-fido2prf-docs
 
-Documentation for FIDO2 hmac-secret (`age-encryption.org/fido2prf`) identities
-in [typage](https://github.com/FiloSottile/typage).
+Documentation for [FIDO2](https://www.yubico.com/authentication-standards/fido2/ "Fast Identity Online 2")
+hmac-secret (`age-encryption.org/fido2prf`) identities in
+[typage](https://github.com/FiloSottile/typage).
 
 ## Why this exists
 
