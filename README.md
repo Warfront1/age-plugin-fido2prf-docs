@@ -10,10 +10,10 @@ The `fido2prf` identity type adds hardware-backed symmetric encryption to age
 by using the WebAuthn PRF extension, exposed by FIDO2 authenticators as the
 `hmac-secret` extension. It combines:
 
-- **FIDO2 security keys** — non-discoverable credentials with non-exportable
-  secrets
-- **WebAuthn PRF** — deterministic outputs for each file nonce, available in
-  the browser and from the CLI plugin
+- **Fast Identity Online 2 (FIDO2) security keys**: non-discoverable
+  credentials with non-exportable secrets
+- **WebAuthn pseudorandom function (PRF)**: deterministic outputs for each file
+  nonce, available in the browser and from the CLI plugin
 
 Because there is no public-key recipient, the identity string is used for both
 encryption and decryption, and the security key is required for both.
@@ -110,9 +110,9 @@ python3 -m http.server -d demo 8000
 
 ## Documentation
 
-- [Provisioning Guide](docs/PROVISIONING.md) — credential generation, browser
+- [Provisioning Guide](docs/PROVISIONING.md): credential generation, browser
   interoperability, relying party IDs
-- [Security Model](docs/SECURITY.md) — PRF construction, identity storage,
+- [Security Model](docs/SECURITY.md): PRF construction, identity storage,
   threat analysis
 
 ## CLI Reference
@@ -127,13 +127,13 @@ python3 -m http.server -d demo 8000
 
 The `age-encryption.org/fido2prf` recipient type uses:
 
-- **WebAuthn PRF / CTAP2 hmac-secret** — two PRF evaluations per 16-byte nonce
-- **HKDF-SHA256** — derives a 32-byte wrapping key from the 64-byte PRF output
-- **ChaCha20-Poly1305** — wraps the 16-byte age file key with an all-zero nonce
-- **Non-discoverable credential** — `RK=false`, `UV=true`, `hmac-secret` enabled
-- **Identity encoding** — Bech32 `AGE-PLUGIN-FIDO2PRF-` with a CTAP2 CBOR
+- **WebAuthn PRF / CTAP2 hmac-secret**: two PRF evaluations per 16-byte nonce
+- **HKDF-SHA256**: derives a 32-byte wrapping key from the 64-byte PRF output
+- **ChaCha20-Poly1305**: wraps the 16-byte age file key with an all-zero nonce
+- **Non-discoverable credential**: `RK=false`, `UV=true`, `hmac-secret` enabled
+- **Identity encoding**: Bech32 `AGE-PLUGIN-FIDO2PRF-` with a CTAP2 CBOR
   payload: version, credential ID, relying party ID, and transports
-- **Symmetric** — no `age1...` recipient and no secret key in the identity file
+- **Symmetric**: no `age1...` recipient and no secret key in the identity file
 
 ## License
 
