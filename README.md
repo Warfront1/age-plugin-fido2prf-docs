@@ -87,6 +87,18 @@ age -e -i identity.txt -o secret.txt.age secret.txt
 age -d -i identity.txt -o decrypted.txt secret.txt.age
 ```
 
+## Browser demo
+
+`demo/index.html` is a minimal WebAuthn/age demo. It creates an identity,
+encrypts text, and decrypts it entirely in the browser. It loads typage v0.4.0
+from jsDelivr, so an internet connection is required. Serve it over HTTPS or
+from localhost, for example:
+
+```bash
+python3 -m http.server -d demo 8000
+# Open http://localhost:8000
+```
+
 ## Documentation
 
 - [Provisioning Guide](docs/PROVISIONING.md) — credential generation, browser
