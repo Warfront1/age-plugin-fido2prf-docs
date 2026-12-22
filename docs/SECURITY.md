@@ -50,6 +50,16 @@ the key is derived from a fresh random nonce for each encryption. The CLI
 plugin reproduces the WebAuthn salt mapping directly, which is what makes
 browser and CLI ciphertexts interoperable.
 
+### Primitives and locations
+
+| Operation | Primitive | Where it runs |
+|-----------|-----------|---------------|
+| Map PRF inputs to `hmac-secret` salts | SHA-256 | Browser or CLI |
+| Evaluate `hmac-secret` using CredRandom | HMAC-SHA-256 | Authenticator |
+| Derive the wrapping key | HKDF-SHA256 | PC software |
+| Wrap/unwrap the age file key | ChaCha20-Poly1305 | PC software |
+| Encrypt/decrypt the payload | age's symmetric payload encryption | PC software |
+
 ### Why two PRF evaluations
 
 A single FIDO2 assertion can return two `hmac-secret` outputs. If only one were
